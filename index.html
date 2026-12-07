@@ -10,7 +10,20 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     #map { height: 100vh; width: 100vw; }
 
-    /* Control panel */
+    #status-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
     .controls {
       position: absolute;
       top: 12px;
@@ -20,7 +33,7 @@
       padding: 14px;
       border-radius: 10px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
-      max-width: 260px;
+      max-width: 270px;
       max-height: 85vh;
       overflow-y: auto;
     }
@@ -37,7 +50,6 @@
     }
     .btn-row button:hover { background: #eee; }
 
-    /* Route toggle pills */
     .route-list { display: flex; flex-direction: column; gap: 6px; }
     .route-item {
       display: flex;
@@ -58,7 +70,6 @@
       font-size: 12px;
     }
 
-    /* Popup styling */
     .popup-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
     .popup-meta { font-size: 12px; color: #555; margin-bottom: 6px; }
     .popup-routes { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -66,6 +77,7 @@
 </head>
 <body>
 
+<div id="status-banner">Loading tram network data…</div>
 <div id="map"></div>
 
 <div class="controls">
@@ -79,153 +91,93 @@
 
 <script src="https://unpkg.com"></script>
 <script>
-  // 1. Initialize map centered on Melbourne CBD with Canvas rendering for performance
-  const map = L.map("map", { preferCanvas: true }).setView([-37.8136, 144.9631], 14);
+  const map = L.map("map", { preferCanvas: true }).setView([-37.8136, 144.9631], 13);
 
   L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
     attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
     maxZoom: 19
   }).addTo(map);
 
-  // 2. Route metadata (colors match Yarra Trams branding)
+  // Full Melbourne Yarra Trams route metadata
   const routeMeta = {
+    "1":  { name: "East Coburg – South Melbourne Beach", color: "#B5BD00" },
+    "3":  { name: "Melbourne University – East Malvern", color: "#5BC2E7" },
+    "5":  { name: "Melbourne University – Malvern", color: "#E4002B" },
+    "6":  { name: "Moreland – Glen Iris", color: "#003B49" },
+    "11": { name: "West Preston – Victoria Harbour", color: "#00843D" },
+    "12": { name: "Victoria Gardens – St Kilda", color: "#0077C8" },
+    "16": { name: "Melbourne University – Kew", color: "#F6BE00" },
+    "19": { name: "North Coburg – Flinders Street Station", color: "#7A2582" },
+    "30": { name: "St Vincents Plaza – Central Pier", color: "#4F2C1D" },
+    "35": { name: "City Circle (Free Tourist Tram)", color: "#6E2639" },
+    "48": { name: "North Balwyn – Victoria Harbour", color: "#5C5C5C" },
+    "57": { name: "West Maribyrnong – Flinders Street", color: "#00A9E0" },
+    "58": { name: "West Coburg – Toorak", color: "#789D4A" },
+    "59": { name: "Airport West – Flinders Street", color: "#007A33" },
+    "64": { name: "Melbourne University – East Brighton", color: "#00965E" },
+    "67": { name: "Melbourne University – Carnegie", color: "#9B26B6" },
+    "70": { name: "Wattle Park – Waterfront City", color: "#F064A0" },
+    "72": { name: "Melbourne University – Camberwell", color: "#76881D" },
+    "75": { name: "Vermont South – Central Pier", color: "#0072CE" },
+    "78": { name: "North Richmond – Balaclava", color: "#8B6F4E" },
+    "82": { name: "Moonee Ponds – Footscray", color: "#A2D45E" },
     "86": { name: "Bundoora RMIT – Waterfront City", color: "#FFB81C" },
-    "96": { name: "East Brunswick – St Kilda Beach", color: "#E4002B" }
+    "96": { name: "East Brunswick – St Kilda Beach", color: "#E4002B" },
+    "109": { name: "Box Hill – Port Melbourne", color: "#E87722" }
   };
 
-  // 3. Sample GeoJSON data (replace with your Transport Victoria GeoJSON files)
-  const linesGeoJSON = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: { route: "96" },
-        geometry: {
-          type: "LineString",
-          coordinates: [
-            [144.9725, -37.7982],
-            [144.9708, -37.8098],
-            [144.9631, -37.8136],
-            [144.9535, -37.8178]
-          ]
-        }
-      },
-      {
-        type: "Feature",
-        properties: { route: "86" },
-        geometry: {
-          type: "LineString",
-          coordinates: [
-            [144.9820, -37.8045],
-            [144.9708, -37.8098],
-            [144.9631, -37.8136],
-            [144.9460, -37.8145]
-          ]
-        }
-      }
-    ]
-  };
-
-  const stopsGeoJSON = {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: {
-          stop_id: "11",
-          name: "Melbourne Museum / Nicholson St",
-          routes: ["86", "96"],
-          accessible: true,
-          free_tram_zone: false
-        },
-        geometry: { type: "Point", coordinates: [144.9708, -37.8098] }
-      },
-      {
-        type: "Feature",
-        properties: {
-          stop_id: "5",
-          name: "Bourke Street Mall / Elizabeth St",
-          routes: ["86", "96"],
-          accessible: true,
-          free_tram_zone: true
-        },
-        geometry: { type: "Point", coordinates: [144.9631, -37.8136] }
-      },
-      {
-        type: "Feature",
-        properties: {
-          stop_id: "122",
-          name: "Southern Cross Station / Spencer St",
-          routes: ["96"],
-          accessible: true,
-          free_tram_zone: true
-        },
-        geometry: { type: "Point", coordinates: [144.9535, -37.8178] }
-      },
-      {
-        type: "Feature",
-        properties: {
-          stop_id: "D11",
-          name: "Waterfront City / Docklands",
-          routes: ["86"],
-          accessible: true,
-          free_tram_zone: true
-        },
-        geometry: { type: "Point", coordinates: [144.9460, -37.8145] }
-      }
-    ]
-  };
-
-  // 4. Track active routes & create layer groups
+  let linesGeoJSON = null;
+  let stopsGeoJSON = null;
   const activeRoutes = new Set(Object.keys(routeMeta));
   const linesLayer = L.layerGroup().addTo(map);
   const stopsLayer = L.layerGroup().addTo(map);
+  const statusBanner = document.getElementById("status-banner");
 
-  // 5. Render function called whenever toggles change
   function renderMap() {
+    if (!linesGeoJSON || !stopsGeoJSON) return;
+
     linesLayer.clearLayers();
     stopsLayer.clearLayers();
 
-    // Draw active route lines
     L.geoJSON(linesGeoJSON, {
-      filter: (feature) => activeRoutes.has(feature.properties.route),
+      filter: (feature) => activeRoutes.has(String(feature.properties.route)),
       style: (feature) => ({
-        color: routeMeta[feature.properties.route]?.color || "#333",
-        weight: 5,
+        color: routeMeta[String(feature.properties.route)]?.color || "#333",
+        weight: 4,
         opacity: 0.85
       })
     }).addTo(linesLayer);
 
-    // Draw stops belonging to at least one active route
     L.geoJSON(stopsGeoJSON, {
       filter: (feature) =>
-        feature.properties.routes.some((r) => activeRoutes.has(r)),
+        (feature.properties.routes || []).some((r) => activeRoutes.has(String(r))),
       pointToLayer: (feature, latlng) => {
-        // Color dot by its primary active route (or dark gray if shared)
-        const matchingActive = feature.properties.routes.filter((r) => activeRoutes.has(r));
+        const matchingActive = feature.properties.routes.filter((r) =>
+          activeRoutes.has(String(r))
+        );
         const dotColor = matchingActive.length === 1
-          ? routeMeta[matchingActive[0]]?.color
+          ? routeMeta[String(matchingActive[0])]?.color
           : "#222";
 
         return L.circleMarker(latlng, {
-          radius: 7,
+          radius: 6,
           fillColor: dotColor,
           color: "#ffffff",
-          weight: 2,
+          weight: 1.5,
           fillOpacity: 1
         });
       },
       onEachFeature: (feature, layer) => {
         const p = feature.properties;
-        const badges = p.routes
+        const badges = (p.routes || [])
           .map(
             (r) =>
-              `<span class="route-badge" style="background:${routeMeta[r]?.color || "#555"}">${r}</span>`
+              `<span class="route-badge" style="background:${routeMeta[String(r)]?.color || "#555"}">${r}</span>`
           )
           .join("");
 
         layer.bindPopup(`
-          <div class="popup-title">Stop ${p.stop_id}: ${p.name}</div>
+          <div class="popup-title">Stop ${p.stop_id || ""}: ${p.name || "Tram Stop"}</div>
           <div class="popup-meta">
             ${p.free_tram_zone ? "Free Tram Zone" : "Myki Zone 1"} •
             ${p.accessible ? "Level Access" : "Step Access"}
@@ -236,9 +188,8 @@
     }).addTo(stopsLayer);
   }
 
-  // 6. Build the route toggle UI
+  // Build route checkboxes
   const routeListEl = document.getElementById("route-list");
-
   Object.entries(routeMeta).forEach(([routeNum, info]) => {
     const label = document.createElement("label");
     label.className = "route-item";
@@ -256,7 +207,6 @@
       }
       renderMap();
 
-      // Auto-zoom if exactly one route is active
       if (activeRoutes.size === 1 && linesLayer.getLayers().length > 0) {
         map.fitBounds(linesLayer.getBounds(), { padding: [40, 40] });
       }
@@ -265,7 +215,6 @@
     routeListEl.appendChild(label);
   });
 
-  // Bulk toggle buttons
   document.getElementById("select-all").addEventListener("click", () => {
     document.querySelectorAll("#route-list input").forEach((cb) => {
       cb.checked = true;
@@ -280,8 +229,27 @@
     renderMap();
   });
 
-  // Initial render
-  renderMap();
+  // Load GeoJSON files from ./data/ using relative paths for GitHub Pages
+  Promise.all([
+    fetch("./data/lines.geojson").then((res) => {
+      if (!res.ok) throw new Error("Missing data/lines.geojson");
+      return res.json();
+    }),
+    fetch("./data/stops.geojson").then((res) => {
+      if (!res.ok) throw new Error("Missing data/stops.geojson");
+      return res.json();
+    })
+  ])
+    .then(([lines, stops]) => {
+      linesGeoJSON = lines;
+      stopsGeoJSON = stops;
+      statusBanner.style.display = "none";
+      renderMap();
+    })
+    .catch((err) => {
+      statusBanner.textContent = `Error: ${err.message}. Check your /data folder.`;
+      statusBanner.style.background = "#b00020";
+    });
 </script>
 </body>
 </html>
