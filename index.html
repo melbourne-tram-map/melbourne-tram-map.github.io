@@ -1,0 +1,303 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Melbourne Tram Network Map&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;link rel="stylesheet" href="https://unpkg.com" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; margin: 0; padding: 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#map { height: 100vh; width: 100vw; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Control panel */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.controls {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: absolute;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>top: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>right: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 1000;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: white;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-width: 260px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-height: 85vh;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>overflow-y: auto;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.controls h2 { font-size: 15px; margin-bottom: 8px; color: #1a1a1a; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-row { display: flex; gap: 6px; margin-bottom: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-row button {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 5px 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #ccc;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 5px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: #f8f8f8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-row button:hover { background: #eee; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Route toggle pills */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.route-list { display: flex; flex-direction: column; gap: 6px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.route-item {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>user-select: none;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.route-badge {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-width: 28px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 2px 6px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: white;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-weight: bold;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 12px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Popup styling */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.popup-title { font-weight: bold; font-size: 14px; margin-bottom: 4px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.popup-meta { font-size: 12px; color: #555; margin-bottom: 6px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.popup-routes { display: flex; flex-wrap: wrap; gap: 4px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="map"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div class="controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;h2&gt;Tram Routes&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="btn-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="select-all"&gt;Show All&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="clear-all"&gt;Clear All&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="route-list" id="route-list"&gt;&lt;/div&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script src="https://unpkg.com"&gt;&lt;/script&gt;</p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 1. Initialize map centered on Melbourne CBD with Canvas rendering for performance</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const map = L.map("map", { preferCanvas: true }).setView([-37.8136, 144.9631], 14);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>attribution: '&amp;copy; OpenStreetMap contributors &amp;copy; CARTO',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>maxZoom: 19</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}).addTo(map);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 2. Route metadata (colors match Yarra Trams branding)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const routeMeta = {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>"86": { name: "Bundoora RMIT – Waterfront City", color: "#FFB81C" },</p>
+<p class="p1"><span class="Apple-converted-space">    </span>"96": { name: "East Brunswick – St Kilda Beach", color: "#E4002B" }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 3. Sample GeoJSON data (replace with your Transport Victoria GeoJSON files)</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const linesGeoJSON = {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>type: "FeatureCollection",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>features: [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: { route: "96" },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "LineString",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coordinates: [</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9725, -37.7982],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9708, -37.8098],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9631, -37.8136],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9535, -37.8178]</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: { route: "86" },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "LineString",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>coordinates: [</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9820, -37.8045],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9708, -37.8098],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9631, -37.8136],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>[144.9460, -37.8145]</p>
+<p class="p1"><span class="Apple-converted-space">          </span>]</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>]</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const stopsGeoJSON = {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>type: "FeatureCollection",</p>
+<p class="p1"><span class="Apple-converted-space">    </span>features: [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>stop_id: "11",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>name: "Melbourne Museum / Nicholson St",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>routes: ["86", "96"],</p>
+<p class="p1"><span class="Apple-converted-space">          </span>accessible: true,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>free_tram_zone: false</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: { type: "Point", coordinates: [144.9708, -37.8098] }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>stop_id: "5",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>name: "Bourke Street Mall / Elizabeth St",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>routes: ["86", "96"],</p>
+<p class="p1"><span class="Apple-converted-space">          </span>accessible: true,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>free_tram_zone: true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: { type: "Point", coordinates: [144.9631, -37.8136] }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>stop_id: "122",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>name: "Southern Cross Station / Spencer St",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>routes: ["96"],</p>
+<p class="p1"><span class="Apple-converted-space">          </span>accessible: true,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>free_tram_zone: true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: { type: "Point", coordinates: [144.9535, -37.8178] }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>type: "Feature",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>stop_id: "D11",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>name: "Waterfront City / Docklands",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>routes: ["86"],</p>
+<p class="p1"><span class="Apple-converted-space">          </span>accessible: true,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>free_tram_zone: true</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geometry: { type: "Point", coordinates: [144.9460, -37.8145] }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>]</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 4. Track active routes &amp; create layer groups</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const activeRoutes = new Set(Object.keys(routeMeta));</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const linesLayer = L.layerGroup().addTo(map);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const stopsLayer = L.layerGroup().addTo(map);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 5. Render function called whenever toggles change</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function renderMap() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>linesLayer.clearLayers();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>stopsLayer.clearLayers();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Draw active route lines</p>
+<p class="p1"><span class="Apple-converted-space">    </span>L.geoJSON(linesGeoJSON, {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>filter: (feature) =&gt; activeRoutes.has(feature.properties.route),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>style: (feature) =&gt; ({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>color: routeMeta[feature.properties.route]?.color || "#333",</p>
+<p class="p1"><span class="Apple-converted-space">        </span>weight: 5,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>opacity: 0.85</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}).addTo(linesLayer);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Draw stops belonging to at least one active route</p>
+<p class="p1"><span class="Apple-converted-space">    </span>L.geoJSON(stopsGeoJSON, {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>filter: (feature) =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>feature.properties.routes.some((r) =&gt; activeRoutes.has(r)),</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointToLayer: (feature, latlng) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Color dot by its primary active route (or dark gray if shared)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const matchingActive = feature.properties.routes.filter((r) =&gt; activeRoutes.has(r));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const dotColor = matchingActive.length === 1</p>
+<p class="p1"><span class="Apple-converted-space">          </span>? routeMeta[matchingActive[0]]?.color</p>
+<p class="p1"><span class="Apple-converted-space">          </span>: "#222";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return L.circleMarker(latlng, {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>radius: 7,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fillColor: dotColor,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>color: "#ffffff",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>weight: 2,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>fillOpacity: 1</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>},</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onEachFeature: (feature, layer) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const p = feature.properties;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const badges = p.routes</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.map(</p>
+<p class="p1"><span class="Apple-converted-space">            </span>(r) =&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>`&lt;span class="route-badge" style="background:${routeMeta[r]?.color || "#555"}"&gt;${r}&lt;/span&gt;`</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>.join("");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>layer.bindPopup(`</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="popup-title"&gt;Stop ${p.stop_id}: ${p.name}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="popup-meta"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>${p.free_tram_zone ? "Free Tram Zone" : "Myki Zone 1"} •</p>
+<p class="p1"><span class="Apple-converted-space">            </span>${p.accessible ? "Level Access" : "Step Access"}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="popup-routes"&gt;${badges}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}).addTo(stopsLayer);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// 6. Build the route toggle UI</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const routeListEl = document.getElementById("route-list");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>Object.entries(routeMeta).forEach(([routeNum, info]) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const label = document.createElement("label");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>label.className = "route-item";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>label.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;input type="checkbox" value="${routeNum}" checked /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="route-badge" style="background:${info.color}"&gt;${routeNum}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span&gt;${info.name}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>label.querySelector("input").addEventListener("change", (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (e.target.checked) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>activeRoutes.add(routeNum);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>activeRoutes.delete(routeNum);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderMap();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// Auto-zoom if exactly one route is active</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (activeRoutes.size === 1 &amp;&amp; linesLayer.getLayers().length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>map.fitBounds(linesLayer.getBounds(), { padding: [40, 40] });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>routeListEl.appendChild(label);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Bulk toggle buttons</p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("select-all").addEventListener("click", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll("#route-list input").forEach((cb) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cb.checked = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeRoutes.add(cb.value);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderMap();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById("clear-all").addEventListener("click", () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll("#route-list input").forEach((cb) =&gt; (cb.checked = false));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>activeRoutes.clear();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderMap();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Initial render</p>
+<p class="p1"><span class="Apple-converted-space">  </span>renderMap();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
