@@ -13,8 +13,7 @@
 	<script type="module">
 		import {LeafletMap, TileLayer} from 'leaflet';
 		const map = new LeafletMap('map').setView([-37.8142, 144.9632], 12);
-new TileLayer('https://api.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=8fea5a3d78314eebbfc523ea1d4bf982
-', {
+new TileLayer('https://api.thunderforest.com/transport/{z}/{x}/{y}.png?apikey=8fea5a3d78314eebbfc523ea1d4bf982', {
 	maxZoom: 19,
 	attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://www.thunderforest.com">Thunderforest</a>'
 }).addTo(map);
