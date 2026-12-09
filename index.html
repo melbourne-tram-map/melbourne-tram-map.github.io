@@ -7,9 +7,15 @@
 	<script type="importmap">
 		{"imports": {"leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.6/dist/leaflet.js"}}
 	</script>
+	<style>
+		p.title{
+			font-weight: bold;
+			font-size: 50;
+		}
+	</style>
 </head>
 <body>
-	<p>Test Title</p>
+	<p class="title">Test Title</p>
 	<div id="map" style="height: 800px"></div>
 	<script type="module">
 		import {LeafletMap, TileLayer} from 'leaflet';
