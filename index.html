@@ -16,7 +16,7 @@
 </head>
 <body>
 	<p class="title">Test Title</p>
-	<div id="map" style="height: 800px"></div>
+	<div id="map" style="height: 600px; width: 800px; float: left; margin-right: 20px"></div>
 	<script type="module">
 		import {LeafletMap, TileLayer} from 'leaflet';
 		const map = new LeafletMap('map').setView([-37.8142, 144.9632], 12);
@@ -25,5 +25,6 @@
 			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://www.thunderforest.com">Thunderforest</a>'
 		}).addTo(map);
 	</script>
+	<p>Test text</p>
 </body>
 </html>
